@@ -1,0 +1,20 @@
+name: probe
+on:
+  workflow_dispatch:
+    inputs:
+      pr: {required: true}
+      head: {required: true}
+      method: {required: false, default: MERGE}
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body=$(jq -nc --arg pr "${{ inputs.pr }}" --arg head "${{ inputs.head }}" --arg m "${{ inputs.method }}" '{query:"mutation($input:MergePullRequestInput!){mergePullRequest(input:$input){clientMutationId pullRequest{id headRefOid merged mergedAt mergedBy{... on User{databaseId} ... on Bot{databaseId}} mergeCommit{oid}}}}",variables:{input:{pullRequestId:$pr,expectedHeadOid:$head,mergeMethod:$m,clientMutationId:"probe"}}}')
+          curl -s -o out.json -w '%{http_code}\n' https://api.github.com/graphql -H "Authorization: bearer $GH_TOKEN" -d "$body"
+          cat out.json
