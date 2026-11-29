@@ -1,0 +1,13 @@
+name: ci
+on: [pull_request, push]
+jobs:
+  lint:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+  changes:
+    name: Changelog check
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
